@@ -49,15 +49,10 @@ const OrdersView = ({
         )}
         <div className="mb-6">
           <h2 className="title is-3">Nové objednávky</h2>
-          {liveOrders.map(order => (
-            <LiveOrderCard key={order.id} order={order} />
-          ))}
-          {pendingOrders.length === 0 ? (
-            liveOrders.length === 0 && (
+          {pendingOrders.length === 0 && liveOrders.length === 0 ? (
             <div className="notification is-light">
               <p className="has-text-centered has-text-grey is-size-5">Žádné objednávky</p>
             </div>
-            )
           ) : (
             <div className="orders-list">
               {pendingOrders.map(order => (
@@ -69,6 +64,10 @@ const OrdersView = ({
                   onDelete={onDeleteOrder}
                   isOnline={isOnline}
                 />
+              ))}
+              {/* Order being built on the selling phone: after the paid ones */}
+              {liveOrders.map(order => (
+                <LiveOrderCard key={order.id} order={order} />
               ))}
             </div>
           )}
