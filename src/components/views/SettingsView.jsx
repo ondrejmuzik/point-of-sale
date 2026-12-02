@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { generateOrdersCSV, downloadCSV, generateCSVFilename, filterOrdersByDateRange } from '../../utils/csvExport';
 import PurgeConfirmModal from '../modals/PurgeConfirmModal';
+import { APP_VERSION } from '../../constants/appInfo';
 
 const SettingsView = ({
   orders,
@@ -55,7 +56,7 @@ const SettingsView = ({
               <tbody>
                 <tr>
                   <td><strong>Verze</strong></td>
-                  <td>1.0.0</td>
+                  <td>{APP_VERSION}</td>
                 </tr>
                 <tr>
                   <td><strong>Stav</strong></td>

@@ -1,6 +1,8 @@
 // Payment configuration for QR platba (SPAYD format)
 // Czech QR payment standard
 
+import { EVENT_TITLE } from './appInfo';
+
 export const paymentConfig = {
   // Bank account in IBAN format
   iban: 'CZ3001000000430831990287',
@@ -15,7 +17,7 @@ export const paymentConfig = {
   currency: 'CZK',
 
   // Payment message prefix
-  messagePrefix: 'Čertovský svařáček 2025',
+  messagePrefix: EVENT_TITLE,
 };
 
 /**
