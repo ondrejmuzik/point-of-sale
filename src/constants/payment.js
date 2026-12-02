@@ -41,7 +41,9 @@ export const generateSPAYD = (amount, orderNumber, message = '') => {
   }
 
   // Add payment message
-  const paymentMessage = message || `${paymentConfig.messagePrefix} #${orderNumber}`;
+  const paymentMessage = message || (orderNumber
+    ? `${paymentConfig.messagePrefix} #${orderNumber}`
+    : paymentConfig.messagePrefix);
   if (paymentMessage) {
     parts.push(`MSG:${paymentMessage}`);
   }

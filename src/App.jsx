@@ -22,7 +22,7 @@ const BeveragePOS = () => {
   const [confirmAction, setConfirmAction] = useState(null);
   const [editingOrder, setEditingOrder] = useState(null);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [showQRCode, setShowQRCode] = useState(false);
+  const [showQRCode, setShowQRCode] = useState(false); // false, or { orderNumber }
   const [isStaffOrder, setIsStaffOrder] = useState(false);
   const [orderNote, setOrderNote] = useState('');
   const [currentOrderNumber, setCurrentOrderNumber] = useState(null);
@@ -78,20 +78,38 @@ const BeveragePOS = () => {
   const completeOrder = async () => {
     if (cart.length === 0) return;
 
-    const wasEditing = !!editingOrder;
+    let message;
 
     if (editingOrder) {
       await updateOrder(editingOrder.id, cart, getTotal, isStaffOrder, orderNote);
       setEditingOrder(null);
+      message = 'Objednávka upravena!';
     } else {
-      await addOrder(cart, getTotal, isStaffOrder, orderNote);
+      // Number assigned by the database; null when saved offline
+      const orderNumber = await addOrder(cart, getTotal, isStaffOrder, orderNote);
+      message = orderNumber
+        ? `Objednávka #${orderNumber} vytvořena!`
+        : 'Objednávka uložena offline, číslo dostane po připojení.';
     }
 
     clearCart();
     setOrderNote('');
     setIsStaffOrder(false);
-    setShowSuccess(wasEditing ? 'edited' : 'created');
+    setShowSuccess(message);
     setTimeout(() => setShowSuccess(false), 2000);
+  };
+
+  // Fetch the order number right before showing the QR code, so the payment
+  // reference is as fresh as possible. Edited orders keep their own number.
+  // Offline (or if the lookup fails) the QR is shown without a number.
+  const showPaymentQRCode = async () => {
+    let orderNumber = null;
+    if (editingOrder) {
+      orderNumber = editingOrder.order_number;
+    } else if (isOnline) {
+      orderNumber = await getNextOrderNumber();
+    }
+    setShowQRCode({ orderNumber });
   };
 
   const requestCompleteOrder = async (order) => {
@@ -183,15 +201,13 @@ const BeveragePOS = () => {
       )}
 
       {showSuccess && (
-        <SuccessMessage
-          message={showSuccess === 'edited' ? 'Objednávka upravena!' : 'Objednávka vytvořena!'}
-        />
+        <SuccessMessage message={showSuccess} />
       )}
 
       {showQRCode && (
         <PaymentQRCode
           amount={parseFloat(getTotal())}
-          orderNumber={currentOrderNumber}
+          orderNumber={showQRCode.orderNumber}
           onClose={() => setShowQRCode(false)}
         />
       )}
@@ -210,7 +226,7 @@ const BeveragePOS = () => {
           onClearCart={requestClearCart}
           onCancelEdit={cancelEdit}
           onCompleteOrder={completeOrder}
-          onShowQRCode={() => setShowQRCode(true)}
+          onShowQRCode={showPaymentQRCode}
           getTotal={getTotal}
           isStaffOrder={isStaffOrder}
           onToggleStaffOrder={() => setIsStaffOrder(!isStaffOrder)}

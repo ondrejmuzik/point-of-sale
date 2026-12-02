@@ -45,24 +45,11 @@ export const useSyncManager = (onSyncComplete) => {
     try {
       switch (operation.type) {
         case 'CREATE_ORDER': {
-          // For CREATE operations, assign order number if null and insert into Supabase
-          let payload = operation.payload;
-
-          if (payload.order_number === null) {
-            // Get current max order number from Supabase
-            const { data } = await supabase
-              .from('orders')
-              .select('order_number')
-              .order('order_number', { ascending: false })
-              .limit(1);
-
-            const nextNumber = data?.[0]?.order_number ? data[0].order_number + 1 : 1;
-            payload = { ...payload, order_number: nextNumber };
-          }
-
+          // For CREATE operations, insert into Supabase;
+          // the database assigns the order number
           const { error } = await supabase
             .from('orders')
-            .insert([payload]);
+            .insert([operation.payload]);
 
           if (error) throw error;
 

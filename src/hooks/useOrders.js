@@ -81,7 +81,7 @@ export const useOrders = () => {
       return data?.[0]?.order_number ? data[0].order_number + 1 : 1;
     } catch (error) {
       console.error('Failed to get next order number:', error);
-      return 1; // Fallback to 1 if query fails
+      return null; // Unknown (e.g. connection dropped) — never guess a number
     }
   };
 
@@ -101,7 +101,7 @@ export const useOrders = () => {
 
     const newOrder = {
       id: Date.now(),
-      order_number: null, // Will be assigned during sync or below
+      order_number: null, // Assigned by the database on insert
       items: orderItems,
       total: getTotal(),
       timestamp: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', hour12: false }),
@@ -127,17 +127,20 @@ export const useOrders = () => {
     }
 
     try {
-      // Online: Get next order number and insert
-      const nextOrderNumber = await getNextOrderNumber();
-      const orderWithNumber = { ...newOrder, order_number: nextOrderNumber };
-      const { error } = await supabase
+      // Online: insert; the database assigns the order number
+      // (trigger in sql/2026-12-order-number.sql)
+      const { data, error } = await supabase
         .from('orders')
-        .insert([orderWithNumber]);
+        .insert([newOrder])
+        .select('order_number')
+        .single();
 
       if (error) throw error;
 
       // Reload orders to get updated state
       await loadOrders();
+
+      return data.order_number;
     } catch (error) {
       console.error('Failed to add order:', error);
 

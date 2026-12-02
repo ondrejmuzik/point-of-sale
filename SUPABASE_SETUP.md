@@ -193,6 +193,19 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT;
 
 3. Click "Run" to execute
 
+### Order numbers assigned by the database (December 2026)
+
+Since 2026 the database assigns order numbers, so two devices can no longer
+give the same number to different orders. Run
+[sql/2026-12-order-number.sql](sql/2026-12-order-number.sql) in the SQL Editor:
+
+- **after** purging old orders (old data may contain duplicate numbers, which
+  the new unique constraint rejects), and
+- **before** deploying the app version that relies on it (it leaves
+  `order_number` empty and lets the database fill it in).
+
+New databases need it too: run it right after the Step 4 script.
+
 ## Troubleshooting
 
 ### Error: "Missing Supabase environment variables"

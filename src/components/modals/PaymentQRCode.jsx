@@ -42,7 +42,7 @@ const PaymentQRCode = ({ amount, orderNumber, onClose }) => {
 
         <section className="modal-card-body has-text-centered" style={{ padding: '2rem 0' }}>
           <div className="mb-4">
-            <h3 className="title is-4">Objednávka #{orderNumber}</h3>
+            <h3 className="title is-4">Objednávka{orderNumber ? ` #${orderNumber}` : ''}</h3>
             <p className="title is-2 has-text-success">{amount.toFixed(0)},-</p>
           </div>
 
@@ -53,7 +53,13 @@ const PaymentQRCode = ({ amount, orderNumber, onClose }) => {
           <div className="content mt-4">
             <div className="box has-background-white-ter">
               <p><strong>Částka:</strong> {amount.toFixed(0)},- Kč</p>
-              <p><strong>Variabilní symbol:</strong> {orderNumber}</p>
+              {orderNumber ? (
+                <p><strong>Variabilní symbol:</strong> {orderNumber}</p>
+              ) : (
+                <p className="has-text-grey">
+                  Bez čísla objednávky (offline) – platbu dohledáme podle částky a&nbsp;času.
+                </p>
+              )}
               <p><strong>Č. účtu:</strong> {paymentConfig.accountNumber}</p>
               <p><strong>Příjemce:</strong> {paymentConfig.beneficiary}</p>
             </div>
