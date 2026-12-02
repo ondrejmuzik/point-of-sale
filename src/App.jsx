@@ -21,7 +21,7 @@ const BeveragePOS = () => {
   const [activeTab, setActiveTab] = useState('pos');
   const [confirmAction, setConfirmAction] = useState(null);
   const [editingOrder, setEditingOrder] = useState(null);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [notice, setNotice] = useState(null); // null, or { text, isError }
   const [showQRCode, setShowQRCode] = useState(false); // false, or { orderNumber }
   const [isStaffOrder, setIsStaffOrder] = useState(false);
   const [orderNote, setOrderNote] = useState('');
@@ -63,6 +63,14 @@ const BeveragePOS = () => {
     loadCartFromOrder
   } = useCart();
 
+  // Short message over the screen: success (2 s) or error (4 s)
+  const showNotice = (text, isError = false) => {
+    setNotice({ text, isError });
+    setTimeout(() => setNotice(null), isError ? 4000 : 2000);
+  };
+
+  const OFFLINE_ERROR = 'Bez připojení se to nepovedlo. Zkuste to znovu, až bude signál.';
+
   const requestClearCart = () => {
     setConfirmAction({
       type: 'clearCart',
@@ -81,7 +89,13 @@ const BeveragePOS = () => {
     let message;
 
     if (editingOrder) {
-      await updateOrder(editingOrder.id, cart, getTotal, isStaffOrder, orderNote);
+      try {
+        await updateOrder(editingOrder.id, cart, getTotal, isStaffOrder, orderNote);
+      } catch {
+        // Keep the cart so the change can be saved again
+        showNotice(OFFLINE_ERROR, true);
+        return;
+      }
       setEditingOrder(null);
       message = 'Objednávka upravena!';
     } else {
@@ -95,8 +109,7 @@ const BeveragePOS = () => {
     clearCart();
     setOrderNote('');
     setIsStaffOrder(false);
-    setShowSuccess(message);
-    setTimeout(() => setShowSuccess(false), 2000);
+    showNotice(message);
   };
 
   // Fetch the order number right before showing the QR code, so the payment
@@ -112,8 +125,13 @@ const BeveragePOS = () => {
     setShowQRCode({ orderNumber });
   };
 
-  const requestCompleteOrder = async (order) => {
-    await toggleOrderComplete(order.id);
+  // Close or reopen an order
+  const requestToggleOrder = async (orderId) => {
+    try {
+      await toggleOrderComplete(orderId);
+    } catch {
+      showNotice(OFFLINE_ERROR, true);
+    }
   };
 
   const requestDeleteOrder = (order) => {
@@ -121,8 +139,12 @@ const BeveragePOS = () => {
       type: 'deleteOrder',
       message: `Smazat objednávku #${order.order_number}? Toto je nevratná operace.`,
       onConfirm: async () => {
-        await deleteOrder(order.id);
         setConfirmAction(null);
+        try {
+          await deleteOrder(order.id);
+        } catch {
+          showNotice(OFFLINE_ERROR, true);
+        }
       }
     });
   };
@@ -200,8 +222,8 @@ const BeveragePOS = () => {
         />
       )}
 
-      {showSuccess && (
-        <SuccessMessage message={showSuccess} />
+      {notice && (
+        <SuccessMessage message={notice.text} isError={notice.isError} />
       )}
 
       {showQRCode && (
@@ -239,9 +261,10 @@ const BeveragePOS = () => {
           pendingOrders={pendingOrders}
           completedOrders={completedOrders}
           onEditOrder={editOrder}
-          onCompleteOrder={requestCompleteOrder}
-          onReopenOrder={toggleOrderComplete}
+          onCompleteOrder={(order) => requestToggleOrder(order.id)}
+          onReopenOrder={requestToggleOrder}
           onDeleteOrder={requestDeleteOrder}
+          isOnline={isOnline}
         />
       )}
 

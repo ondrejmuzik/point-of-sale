@@ -1,7 +1,7 @@
 import React from 'react';
 import { products } from '../../constants/products';
 
-const CompletedOrderCard = ({ order, onReopen, onDelete }) => {
+const CompletedOrderCard = ({ order, onReopen, onDelete, isOnline }) => {
   // Group beverages with cups and sort items
   const getSortedAndGroupedItems = () => {
     const items = [...order.items];
@@ -160,6 +160,8 @@ const CompletedOrderCard = ({ order, onReopen, onDelete }) => {
             <button
               onClick={() => onReopen(order.id)}
               className="button is-light"
+              disabled={!isOnline}
+              title={!isOnline ? 'Bez připojení' : ''}
             >
               Znovu otevřít
             </button>
@@ -170,6 +172,8 @@ const CompletedOrderCard = ({ order, onReopen, onDelete }) => {
             <button
               onClick={() => onDelete(order)}
               className="button is-danger has-text-white"
+              disabled={!isOnline}
+              title={!isOnline ? 'Bez připojení' : ''}
             >
               &times;
             </button>

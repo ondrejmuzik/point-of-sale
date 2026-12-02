@@ -50,6 +50,9 @@ const POSView = ({
   };
 
   const sortedCart = getSortedCart();
+
+  // Saving changes to an existing order needs the database
+  const saveDisabled = !!editingOrder && !isOnline;
   const cupItem = cart.find(item => item.id === 'cup');
 
   // Scroll to cart section
@@ -201,10 +204,16 @@ const POSView = ({
                       <button
                         onClick={handleCompleteOrder}
                         className="button is-danger is-large is-fullwidth is-rounded order-summary__pay-button has-text-white"
+                        disabled={saveDisabled}
                       >
                         {editingOrder ? 'Uložit změny' : 'Dokončit'}
                       </button>
                     </div>
+                    {saveDisabled && (
+                      <p className="help is-warning has-text-centered">
+                        Změny lze uložit až po obnovení připojení.
+                      </p>
+                    )}
 
                     <div className="buttons mt-3">
                       {!editingOrder && (
@@ -251,6 +260,7 @@ const POSView = ({
             <button
               onClick={handleCompleteOrder}
               className="button is-danger is-large is-rounded cart-summary-fixed__pay-button has-text-white"
+              disabled={saveDisabled}
             >
               {editingOrder ? 'Uložit' : 'Dokončit'}
             </button>

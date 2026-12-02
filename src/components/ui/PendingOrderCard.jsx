@@ -5,7 +5,8 @@ const PendingOrderCard = ({
   order,
   onEdit,
   onComplete,
-  onDelete
+  onDelete,
+  isOnline
 }) => {
   // Group beverages with cups and sort items
   const getSortedAndGroupedItems = () => {
@@ -66,6 +67,10 @@ const PendingOrderCard = ({
   const sortedAndGroupedItems = getSortedAndGroupedItems();
 
   const isOfflineOrder = order.order_number === null;
+
+  // Actions need the database: not for unsynced orders, not without connection
+  const actionsDisabled = isOfflineOrder || !isOnline;
+  const disabledTitle = isOfflineOrder ? 'Počkejte na synchronizaci' : 'Bez připojení';
 
   return (
     <article className="box order-card has-background-warning-light">
@@ -168,8 +173,8 @@ const PendingOrderCard = ({
           onClick={() => onComplete(order)}
           className="button is-large is-success"
           style={{ flex: 1 }}
-          disabled={isOfflineOrder}
-          title={isOfflineOrder ? 'Počkejte na synchronizaci' : ''}
+          disabled={actionsDisabled}
+          title={actionsDisabled ? disabledTitle : ''}
         >
           <span>Uzavřít<span className="is-hidden-mobile"> objednávku</span></span>
         </button>
@@ -181,8 +186,8 @@ const PendingOrderCard = ({
             <button
               onClick={() => onEdit(order)}
               className="button is-warning"
-              disabled={isOfflineOrder}
-              title={isOfflineOrder ? 'Počkejte na synchronizaci' : ''}
+              disabled={actionsDisabled}
+              title={actionsDisabled ? disabledTitle : ''}
             >
               Upravit objednávku
             </button>
@@ -193,8 +198,8 @@ const PendingOrderCard = ({
             <button
               onClick={() => onDelete(order)}
               className="button is-danger has-text-white"
-              disabled={isOfflineOrder}
-              title={isOfflineOrder ? 'Počkejte na synchronizaci' : ''}
+              disabled={actionsDisabled}
+              title={actionsDisabled ? disabledTitle : ''}
             >
               &times;️
             </button>

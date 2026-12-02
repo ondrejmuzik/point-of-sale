@@ -8,7 +8,8 @@ const OrdersView = ({
   onEditOrder,
   onCompleteOrder,
   onReopenOrder,
-  onDeleteOrder
+  onDeleteOrder,
+  isOnline
 }) => {
   // State for lazy loading completed orders
   const [visibleCount, setVisibleCount] = useState(5);
@@ -38,6 +39,12 @@ const OrdersView = ({
   return (
     <section className="section orders-view">
       <div className="container">
+        {!isOnline && (
+          <div className="notification is-warning">
+            Bez připojení nelze objednávky uzavírat, upravovat ani mazat.
+            Nové objednávky lze dál vytvářet.
+          </div>
+        )}
         <div className="mb-6">
           <h2 className="title is-3">Nové objednávky</h2>
           {pendingOrders.length === 0 ? (
@@ -53,6 +60,7 @@ const OrdersView = ({
                   onEdit={onEditOrder}
                   onComplete={onCompleteOrder}
                   onDelete={onDeleteOrder}
+                  isOnline={isOnline}
                 />
               ))}
             </div>
@@ -69,6 +77,7 @@ const OrdersView = ({
                   order={order}
                   onReopen={onReopenOrder}
                   onDelete={onDeleteOrder}
+                  isOnline={isOnline}
                 />
               ))}
             </div>
