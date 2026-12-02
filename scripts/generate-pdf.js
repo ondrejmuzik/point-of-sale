@@ -1,11 +1,20 @@
-import fs from 'fs';
-import { exec } from 'child_process';
-import { promisify } from 'util';
+// Turns a statistics report written in markdown into a styled HTML page,
+// saved next to it (same name, .html). Print that page to PDF.
+//
+// Usage: npm run report -- reports/statistics-overview-2026-12-04.md
 
-const execAsync = promisify(exec);
+import fs from 'fs';
+
+const inputPath = process.argv[2];
+if (!inputPath || !inputPath.endsWith('.md') || !fs.existsSync(inputPath)) {
+    console.error('Usage: npm run report -- reports/<report>.md');
+    process.exit(1);
+}
+const outputPath = inputPath.replace(/\.md$/, '.html');
+const pdfPath = inputPath.replace(/\.md$/, '.pdf');
 
 // Read the markdown file
-const markdown = fs.readFileSync('statistics-overview-2025-12-05.md', 'utf-8');
+const markdown = fs.readFileSync(inputPath, 'utf-8');
 
 // Convert markdown to HTML with CSS styling
 const htmlContent = `
@@ -217,7 +226,7 @@ function convertMarkdownToHTML(md) {
 
     // Lists
     html = html.replace(/^\d+\.\s(.+)$/gim, '<li>$1</li>');
-    html = html.replace(/^[✅⚠️]\s(.+)$/gim, '<li>$1</li>');
+    html = html.replace(/^(?:✅|⚠️)\s(.+)$/gim, '<li>$1</li>');
     html = html.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
 
     // Paragraphs
@@ -236,10 +245,10 @@ function convertMarkdownToHTML(md) {
 }
 
 // Write HTML file
-fs.writeFileSync('statistics-overview-2025-12-05.html', htmlContent);
+fs.writeFileSync(outputPath, htmlContent);
 
-console.log('✓ HTML file created: statistics-overview-2025-12-05.html');
+console.log(`✓ HTML file created: ${outputPath}`);
 console.log('');
 console.log('To convert to PDF, you can:');
 console.log('1. Open the HTML file in a browser and use Print to PDF');
-console.log('2. Or run: npx playwright pdf statistics-overview-2025-12-05.html statistics-overview-2025-12-05.pdf');
+console.log(`2. Or run: npx playwright pdf ${outputPath} ${pdfPath}`);
