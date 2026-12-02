@@ -63,9 +63,9 @@ const BeveragePOS = () => {
     loadCartFromOrder
   } = useCart();
 
-  // "Aktuální objednávka": share the cart being built with the serving phone
+  // "Právě se objednává…": share the cart being built with the serving phone
   // (not while editing an existing order)
-  const { liveOrders, announceCancelled } = useLiveCart(cart, !editingOrder);
+  const { liveOrders } = useLiveCart(cart, !editingOrder);
 
   // Short message over the screen: success (2 s) or error (4 s)
   const showNotice = (text, isError = false) => {
@@ -80,7 +80,6 @@ const BeveragePOS = () => {
       type: 'clearCart',
       message: 'Opravdu chcete zrušit aktuální objednávku?',
       onConfirm: () => {
-        announceCancelled(cart);
         clearCart();
         setOrderNote('');
         setConfirmAction(null);

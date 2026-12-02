@@ -4,7 +4,7 @@ import { products } from '../constants/products';
 import { generateToken } from '../utils/crypto';
 
 /**
- * "Aktuální objednávka": shares the cart being built on the selling phone with
+ * "Právě se objednává…": shares the cart being built on the selling phone with
  * the serving phone, so drinks can be prepared before the order is finished.
  *
  * Uses Supabase Realtime Broadcast only — nothing is saved in the database.
@@ -14,7 +14,6 @@ import { generateToken } from '../utils/crypto';
 const CHANNEL = 'live_cart';
 const HEARTBEAT_MS = 10000; // re-send the current cart while an order is in progress
 const STALE_MS = 30000; // hide a cart not heard from for this long (seller offline)
-const CANCELLED_SHOW_MS = 5000; // how long "Zrušeno" stays visible
 
 // One id per open app, so several selling devices don't overwrite each other
 const deviceId = generateToken().slice(0, 12);
@@ -32,15 +31,11 @@ const summarizeCart = (cart) =>
 /**
  * @param {Array} cart - the cart on this device
  * @param {boolean} enabled - share this cart (false while editing an existing order)
- * @returns {{ liveOrders: Array, announceCancelled: Function }}
- *   liveOrders: carts from other devices: { id, status: 'building'|'cancelled', items }
- *   announceCancelled(cart): call before clearing a cancelled cart
+ * @returns {{ liveOrders: Array }} carts being built on other devices: { id, items }
  */
 export const useLiveCart = (cart, enabled) => {
   const channelRef = useRef(null);
   const stateRef = useRef({ status: 'idle', items: [] });
-  const cancelledRef = useRef(null);
-  const [cancelTick, setCancelTick] = useState(0);
   const [others, setOthers] = useState({});
 
   const send = useCallback(() => {
@@ -107,38 +102,16 @@ export const useLiveCart = (cart, enabled) => {
 
   useEffect(() => {
     const items = JSON.parse(itemsKey);
-
-    if (items.length > 0) {
-      cancelledRef.current = null; // a new order replaces "Zrušeno"
-      stateRef.current = { status: 'building', items };
-    } else if (cancelledRef.current) {
-      stateRef.current = { status: 'cancelled', items: cancelledRef.current };
-    } else {
-      stateRef.current = { status: 'idle', items: [] };
-    }
+    stateRef.current = items.length > 0
+      ? { status: 'building', items }
+      : { status: 'idle', items: [] };
     send();
-  }, [itemsKey, cancelTick, send]);
-
-  const announceCancelled = useCallback((cancelledCart) => {
-    const items = summarizeCart(cancelledCart);
-    if (items.length === 0) return;
-
-    cancelledRef.current = items;
-    setCancelTick(tick => tick + 1);
-
-    setTimeout(() => {
-      if (cancelledRef.current === items) {
-        cancelledRef.current = null;
-        setCancelTick(tick => tick + 1);
-      }
-    }, CANCELLED_SHOW_MS);
-  }, []);
+  }, [itemsKey, send]);
 
   const liveOrders = Object.entries(others).map(([id, value]) => ({
     id,
-    status: value.status,
     items: value.items
   }));
 
-  return { liveOrders, announceCancelled };
+  return { liveOrders };
 };

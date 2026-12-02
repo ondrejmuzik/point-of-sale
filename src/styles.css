@@ -681,7 +681,7 @@ button.delete {
 }
 
 /* ============================================
-   LIVE ORDER (Aktuální objednávka)
+   LIVE ORDER (Právě se objednává…)
    ============================================ */
 .live-order-card {
   border: 2px dashed #3e8ed0;
@@ -699,14 +699,4 @@ button.delete {
 .live-order-card__items li {
   font-size: 1.25rem;
   line-height: 1.6;
-}
-
-.live-order-card--cancelled {
-  border-color: #f14668;
-  background: #feecf0;
-}
-
-.live-order-card--cancelled .live-order-card__items {
-  text-decoration: line-through;
-  opacity: 0.6;
 }
