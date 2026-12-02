@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 
 .claude
+# Generated statistics reports (contain sales data)
+reports/*
+!reports/.gitkeep
