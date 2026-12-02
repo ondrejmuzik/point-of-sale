@@ -679,3 +679,34 @@ button.delete {
 .product-stat-item:not(:last-child) {
   border-bottom: 1px solid #dbdbdb;
 }
+
+/* ============================================
+   LIVE ORDER (Aktuální objednávka)
+   ============================================ */
+.live-order-card {
+  border: 2px dashed #3e8ed0;
+  background: #eff5fb;
+  box-shadow: none;
+}
+
+.live-order-card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #296fa8;
+}
+
+.live-order-card__items li {
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.live-order-card--cancelled {
+  border-color: #f14668;
+  background: #feecf0;
+}
+
+.live-order-card--cancelled .live-order-card__items {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

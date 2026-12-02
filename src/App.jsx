@@ -5,6 +5,7 @@ import { useWakeLock } from './hooks/useWakeLock';
 import { useAuth } from './hooks/useAuth';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { useSyncManager } from './hooks/useSyncManager';
+import { useLiveCart } from './hooks/useLiveCart';
 import Header from './components/ui/Header';
 import TabNavigation from './components/ui/TabNavigation';
 import POSView from './components/views/POSView';
@@ -62,6 +63,10 @@ const BeveragePOS = () => {
     loadCartFromOrder
   } = useCart();
 
+  // "Aktuální objednávka": share the cart being built with the serving phone
+  // (not while editing an existing order)
+  const { liveOrders, announceCancelled } = useLiveCart(cart, !editingOrder);
+
   // Short message over the screen: success (2 s) or error (4 s)
   const showNotice = (text, isError = false) => {
     setNotice({ text, isError });
@@ -75,6 +80,7 @@ const BeveragePOS = () => {
       type: 'clearCart',
       message: 'Opravdu chcete zrušit aktuální objednávku?',
       onConfirm: () => {
+        announceCancelled(cart);
         clearCart();
         setOrderNote('');
         setConfirmAction(null);
@@ -264,6 +270,7 @@ const BeveragePOS = () => {
           onReopenOrder={requestToggleOrder}
           onDeleteOrder={requestDeleteOrder}
           isOnline={isOnline}
+          liveOrders={liveOrders}
         />
       )}
 

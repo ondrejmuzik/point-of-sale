@@ -10,7 +10,8 @@
 - [ ] Deploy once (Netlify free-tier credits are used by every publish)
 - [ ] Check that each phone shows the new version in Settings; reload if not
 - [ ] Rehearse on the real phones: QR payment in a banking app, airplane mode,
-      a staff order from the second phone; then delete the test orders
+      a staff order from the second phone, "Aktuální objednávka" on the serving
+      phone; then delete the test orders
 
 ## After the event
 
@@ -37,6 +38,7 @@
 - [x] Order numbers assigned by the database (no duplicates) – 2026
 - [x] Event name, year and version set in one place – 2026
 - [x] Only the used font weights loaded – 2026
+- [x] "Aktuální objednávka": serving phone sees the cart while it is being built – 2026
 
 ---
 
