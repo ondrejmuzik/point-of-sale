@@ -55,49 +55,18 @@ CREATE TABLE orders (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Create settings table for key-value storage
-CREATE TABLE settings (
-  key TEXT PRIMARY KEY,
-  value JSONB NOT NULL,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-
--- Create index on order_number for faster queries
-CREATE INDEX idx_orders_order_number ON orders(order_number);
-
 -- Create index on completed status for filtering
 CREATE INDEX idx_orders_completed ON orders(completed);
 
 -- Create index on is_staff_order for statistics filtering
 CREATE INDEX idx_orders_is_staff_order ON orders(is_staff_order);
-
--- Add function to update updated_at timestamp
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public, pg_temp
-AS $$
-BEGIN
-  NEW.updated_at = NOW();
-  RETURN NEW;
-END;
-$$;
-
--- Create trigger to auto-update updated_at in settings
-CREATE TRIGGER update_settings_updated_at
-  BEFORE UPDATE ON settings
-  FOR EACH ROW
-  EXECUTE FUNCTION update_updated_at_column();
-
--- Insert initial order number counter
-INSERT INTO settings (key, value)
-VALUES ('orderNumber', '1')
-ON CONFLICT (key) DO NOTHING;
 ```
 
 4. Click "Run" to execute the script
 5. You should see "Success. No rows returned" message
+6. In a new query, run [sql/2026-12-order-number.sql](sql/2026-12-order-number.sql).
+   It makes the database assign order numbers (highest + 1) and refuse
+   duplicates. The app relies on it: without it, orders cannot be saved.
 
 ## Step 5: Enable Realtime (Optional but Recommended)
 
@@ -115,7 +84,6 @@ For this temporary event app, we'll disable RLS to allow all access. For product
 1. In Supabase dashboard, go to **Authentication** → **Policies**
 2. Find the `orders` table
 3. Click "Disable RLS" (for simplicity)
-4. Do the same for the `settings` table
 
 **Alternative (More Secure)**: If you want to keep RLS enabled, add these policies:
 
@@ -123,13 +91,6 @@ For this temporary event app, we'll disable RLS to allow all access. For product
 -- Allow all operations on orders table
 CREATE POLICY "Allow all operations on orders"
   ON orders
-  FOR ALL
-  USING (true)
-  WITH CHECK (true);
-
--- Allow all operations on settings table
-CREATE POLICY "Allow all operations on settings"
-  ON settings
   FOR ALL
   USING (true)
   WITH CHECK (true);
@@ -150,7 +111,7 @@ CREATE POLICY "Allow all operations on settings"
 
 - [ ] Supabase project created
 - [ ] `.env.local` file created with credentials
-- [ ] Database tables created (orders, settings)
+- [ ] `orders` table created and `sql/2026-12-order-number.sql` run
 - [ ] Realtime enabled for orders table
 - [ ] RLS configured or disabled
 - [ ] App successfully creates and displays orders
@@ -162,7 +123,7 @@ CREATE POLICY "Allow all operations on settings"
 | Column | Type | Description |
 |--------|------|-------------|
 | `id` | BIGINT | Primary key (timestamp-based) |
-| `order_number` | INTEGER | User-facing order number |
+| `order_number` | INTEGER | User-facing order number, unique, assigned by the database |
 | `items` | JSONB | Array of order items with details |
 | `total` | TEXT | Total price as string (e.g., "120") |
 | `timestamp` | TEXT | Time string (e.g., "14:30:25") |
@@ -170,14 +131,6 @@ CREATE POLICY "Allow all operations on settings"
 | `is_staff_order` | BOOLEAN | Whether order is for staff (internal) |
 | `note` | TEXT | Optional note/comment for the order |
 | `created_at` | TIMESTAMP | Auto-generated creation timestamp |
-
-### `settings` Table
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `key` | TEXT | Setting name (primary key) |
-| `value` | JSONB | Setting value (can be any JSON type) |
-| `updated_at` | TIMESTAMP | Auto-updated modification timestamp |
 
 ## Database Migrations
 
@@ -206,6 +159,16 @@ give the same number to different orders. Run
 
 New databases need it too: run it right after the Step 4 script.
 
+### `settings` table removed (December 2026)
+
+Older versions kept an order-number counter in a `settings` table. Nothing
+uses it any more. In an existing database, drop it:
+
+```sql
+DROP TABLE IF EXISTS settings;
+DROP FUNCTION IF EXISTS update_updated_at_column();
+```
+
 ## Troubleshooting
 
 ### Error: "Missing Supabase environment variables"
@@ -225,7 +188,7 @@ New databases need it too: run it right after the Step 4 script.
 
 ### Error: "new row violates row-level security policy"
 - Disable RLS (Step 6) or add the policies shown
-- Make sure policies are applied to both tables
+- Make sure the policy is applied to the `orders` table
 
 ## Need Help?
 

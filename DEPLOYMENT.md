@@ -325,12 +325,17 @@ Your deployment needs these environment variables:
 - Check Supabase dashboard → Logs for errors
 - Ensure environment variables are correct
 
-### Different order numbers on different devices
+### Orders cannot be saved / every order ends up "offline"
 
-**Solution**: This is expected initially
-- The order number counter syncs through Supabase
-- Each device increments from the last synced value
-- Once synchronized, all devices will use consistent numbering
+**Solution**: Make sure `sql/2026-12-order-number.sql` was run in Supabase
+- The database assigns order numbers; the app leaves them empty
+- Without that script the database rejects every new order
+
+### A device shows old behaviour
+
+**Solution**: Check the version in Settings on each device
+- It must match `version` in `package.json`
+- If it doesn't, reload the page (or remove and re-add the home-screen shortcut)
 
 ---
 

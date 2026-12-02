@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { useStorage } from './useStorage';
 import { useNetworkStatus } from './useNetworkStatus';
 import {
   addToSyncQueue,
