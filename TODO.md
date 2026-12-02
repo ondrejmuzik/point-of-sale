@@ -1,59 +1,44 @@
-# Point of Sale App - Feature Roadmap
+# Point of Sale App – To Do
 
-## Future Features
+## Every year before the event
 
-### 🔲 QR Codes for Payments
-- [x] Research and choose QR code format (Czech QR platba/SPAYD, EPC QR, etc.)
-- [x] Implement QR code generation library
-- [x] Add payment configuration (bank account, IBAN, etc.)
-- [x] Display QR code in POS view (modal or fixed display)
-- [x] Include order number as variable symbol
-- [x] Test QR code scanning with banking apps
+- [ ] Set `EVENT_YEAR` in `src/constants/appInfo.js`
+- [ ] Check prices in `src/constants/products.js`
+- [ ] Bump `version` in `package.json` (shown in Settings on every device)
+- [ ] Resume the Supabase project if paused (free tier pauses after 7 days without use)
+- [ ] Purge last year's orders (Settings → Vymazat databázi, downloads a CSV backup first)
+- [ ] Deploy once (Netlify free-tier credits are used by every publish)
+- [ ] Check that each phone shows the new version in Settings; reload if not
+- [ ] Rehearse on the real phones: QR payment in a banking app, airplane mode,
+      a staff order from the second phone; then delete the test orders
 
-### 🔲 Czech Language and Currency Consistency
-- [x] Review all text strings in the app for Czech language
-- [x] Ensure all user-facing text is in Czech
-- [x] Verify all currency values are in Czech Crown (CZK)
-- [x] Check formatting of prices (e.g., "100,-" format)
-- [x] Fix any remaining English text or placeholders
+## After the event
 
-### 🔲 Deployment via Netlify
-- [x] Create Netlify account
-- [x] Configure build settings for Vite/React
-- [ ] Set up continuous deployment from Git repository
-- [ ] Configure custom domain (if needed)
-- [ ] Set up environment variables
-- [ ] Test deployment and production build
-- [ ] Configure PWA settings for mobile use
+- [ ] Export orders (Settings → Exportovat vše)
+- [ ] Write the statistics report into `reports/`, then `npm run report -- reports/<report>.md`
+- [ ] Pause the Supabase project (the database accepts reads and deletes from anyone with the site)
 
-### 🔲 Database Integration
-- [ ] Choose database solution (Firebase, Supabase, or custom backend)
-- [ ] Design database schema for:
-  - [ ] Orders (persistent storage)
-  - [ ] Products (centralized management)
-  - [ ] Statistics/Analytics
-  - [ ] Order history
-- [ ] Implement authentication (if multi-user)
-- [ ] Migrate from localStorage to database
-- [ ] Add sync functionality
-- [ ] Handle offline mode / sync conflicts
-- [ ] Add data backup/export functionality
+## Ideas
 
-### 🔲 Simple Security
-- [ ] Implement basic access control/PIN protection
-- [ ] Add password/PIN to access admin features
-- [ ] Protect sensitive operations (delete orders, edit completed orders)
-- [ ] Optional: Add session timeout/auto-lock
-- [ ] Secure statistics view
-- [ ] Consider device-specific authentication
-- [ ] Add option to enable/disable security features
+- [ ] "In the till" figure in Statistics: drinks + deposits taken − deposits returned
+- [ ] Record cash or QR payment for each order
+- [ ] End-of-evening summary page in the app (would replace `scripts/generate-pdf.js`)
+- [ ] Queue close / edit / delete while offline instead of disabling them
+- [ ] Open the app without signal (service worker) and add a home-screen icon
+- [ ] Load 3 font weights instead of 18
+
+## Done
+
+- [x] QR payments (SPAYD) with order number as variable symbol
+- [x] Czech texts and CZK formatting
+- [x] Netlify deployment
+- [x] Supabase database with realtime sync
+- [x] Offline orders with sync queue
+- [x] Password protection
+- [x] CSV export and database purge
+- [x] Order numbers assigned by the database (no duplicates) – 2026
+- [x] Event name, year and version set in one place – 2026
 
 ---
 
-## Nice-to-Have Features
-
-- [ ] Advanced statistics and reporting
-
----
-
-_Last updated: 2025-11-24_
+_Last updated: 2026-12-02_
