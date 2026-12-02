@@ -21,11 +21,9 @@
 ## Ideas
 
 - [ ] "In the till" figure in Statistics: drinks + deposits taken − deposits returned
-- [ ] Record cash or QR payment for each order
 - [ ] End-of-evening summary page in the app (would replace `scripts/generate-pdf.js`)
 - [ ] Queue close / edit / delete while offline instead of disabling them
 - [ ] Open the app without signal (service worker) and add a home-screen icon
-- [ ] Load 3 font weights instead of 18
 
 ## Done
 
@@ -38,6 +36,7 @@
 - [x] CSV export and database purge
 - [x] Order numbers assigned by the database (no duplicates) – 2026
 - [x] Event name, year and version set in one place – 2026
+- [x] Only the used font weights loaded – 2026
 
 ---
 
