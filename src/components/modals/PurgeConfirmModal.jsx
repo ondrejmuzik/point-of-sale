@@ -49,7 +49,7 @@ const PurgeConfirmModal = ({ orders, onClose, purgeAllOrders }) => {
           setPasswordError('');
         }, 3000);
       }
-    } catch (err) {
+    } catch {
       setPasswordError('Chyba při ověřování hesla');
     } finally {
       setIsProcessing(false);

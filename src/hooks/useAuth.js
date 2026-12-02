@@ -28,7 +28,7 @@ export const useAuth = () => {
           // Session expired, clear it
           localStorage.removeItem(SESSION_KEY);
         }
-      } catch (error) {
+      } catch {
         // Invalid session data, clear it
         localStorage.removeItem(SESSION_KEY);
       }

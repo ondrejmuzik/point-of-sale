@@ -35,7 +35,7 @@ const StatisticsView = ({ orders }) => {
 
     orders.forEach(order => {
       order.items.forEach(item => {
-        if (itemsSold.hasOwnProperty(item.name)) {
+        if (Object.prototype.hasOwnProperty.call(itemsSold, item.name)) {
           if (order.is_staff_order) {
             freeItemsSold[item.name] += 1;
           } else {
@@ -57,7 +57,7 @@ const StatisticsView = ({ orders }) => {
     // Only count revenue from regular orders (exclude staff orders)
     regularOrders.forEach(order => {
       order.items.forEach(item => {
-        if (revenuePerItem.hasOwnProperty(item.name)) {
+        if (Object.prototype.hasOwnProperty.call(revenuePerItem, item.name)) {
           revenuePerItem[item.name] += item.price;
         }
       });

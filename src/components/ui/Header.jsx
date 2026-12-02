@@ -1,7 +1,5 @@
 import React from 'react';
 import { Settings } from 'lucide-react';
-import hornLeft from '../../assets/horn-left.svg';
-import hornRight from '../../assets/horn-right.svg';
 import { EVENT_NAME, EVENT_YEAR } from '../../constants/appInfo';
 
 

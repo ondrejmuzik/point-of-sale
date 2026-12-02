@@ -41,7 +41,6 @@ const BeveragePOS = () => {
     updateOrder,
     toggleOrderComplete,
     deleteOrder,
-    updateOrderNote,
     getOrdersForExport,
     purgeAllOrders,
     loadOrders,
