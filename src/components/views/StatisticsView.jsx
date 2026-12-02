@@ -6,10 +6,12 @@ const StatisticsView = ({ orders }) => {
     const regularOrders = orders.filter(order => !order.is_staff_order);
     const staffOrders = orders.filter(order => order.is_staff_order);
 
-    // Count revenue only from regular orders
+    // Revenue = drinks sold in regular orders. Cup deposits (auto cups,
+    // extra cups) and cup returns are money held for customers, not revenue.
+    const productIds = new Set(products.map(product => product.id));
     const totalRevenue = regularOrders.reduce((sum, order) => {
       const orderRevenue = order.items
-        .filter(item => item.id !== 'cup')
+        .filter(item => productIds.has(item.id))
         .reduce((itemSum, item) => itemSum + item.price, 0);
       return sum + orderRevenue;
     }, 0);
