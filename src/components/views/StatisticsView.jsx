@@ -1,4 +1,4 @@
-import { products } from '../../constants/products';
+import { products, cupDeposit } from '../../constants/products';
 
 const StatisticsView = ({ orders }) => {
   const calculateStats = () => {
@@ -63,7 +63,25 @@ const StatisticsView = ({ orders }) => {
       });
     });
 
+    // Money taken in (paid orders only): drinks + cup deposits − returned deposits.
+    // This is what the cash box and the QR payments together should add up to.
+    const till = { depositsTaken: 0, cupsOut: 0, depositsReturned: 0, cupsReturned: 0 };
+    regularOrders.forEach(order => {
+      order.items.forEach(item => {
+        if (item.id === 'cup' || item.id === 'cup-extra') {
+          till.depositsTaken += item.price;
+          till.cupsOut += 1;
+        } else if (item.id === 'return') {
+          till.depositsReturned += item.price; // negative
+          till.cupsReturned += 1;
+        }
+      });
+    });
+    till.total = totalRevenue + till.depositsTaken + till.depositsReturned;
+    till.cupsNotReturned = Math.max(0, till.cupsOut - till.cupsReturned);
+
     return {
+      till,
       totalRevenue,
       totalOrders: regularOrders.length,
       itemsSold,
@@ -120,6 +138,39 @@ const StatisticsView = ({ orders }) => {
               <p className="title is-1 has-text-warning">{stats.staffItemsCount}</p>
             </div>
           </div>
+        </div>
+
+        <div className="box mb-5">
+          <h2 className="title is-3 mb-4">V pokladně</h2>
+          <table className="table is-fullwidth till-table">
+            <tbody>
+              <tr>
+                <td>Nápoje (obrat)</td>
+                <td className="has-text-right">{stats.totalRevenue.toFixed(0)},-</td>
+              </tr>
+              <tr>
+                <td>Přijaté zálohy ({stats.till.cupsOut} kelímků)</td>
+                <td className="has-text-right">+{stats.till.depositsTaken.toFixed(0)},-</td>
+              </tr>
+              <tr>
+                <td>Vrácené zálohy ({stats.till.cupsReturned} kelímků)</td>
+                <td className="has-text-right">{stats.till.depositsReturned.toFixed(0)},-</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>Celkem přijato</th>
+                <th className="has-text-right">{stats.till.total.toFixed(0)},-</th>
+              </tr>
+            </tfoot>
+          </table>
+          <p className="has-text-grey">
+            Kelímky nevrácené: <strong>{stats.till.cupsNotReturned}</strong>
+            {' '}({(stats.till.cupsNotReturned * cupDeposit).toFixed(0)},- na zálohách)
+          </p>
+          <p className="notification has-text-grey has-text-centered mt-4">
+            Hotovost a&nbsp;QR platby dohromady. Interní objednávky nejsou započítány.
+          </p>
         </div>
 
         <div className="box mb-5">

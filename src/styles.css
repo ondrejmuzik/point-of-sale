@@ -700,3 +700,16 @@ button.delete {
   font-size: 1.25rem;
   line-height: 1.6;
 }
+
+/* ============================================
+   STATISTICS: V POKLADNĚ
+   ============================================ */
+.till-table td,
+.till-table th {
+  font-size: 1.15rem;
+}
+
+.till-table tfoot th {
+  font-size: 1.5rem;
+  border-top: 2px solid currentColor;
+}
