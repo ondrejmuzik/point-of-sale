@@ -18,6 +18,7 @@ import SuccessMessage from './components/modals/SuccessMessage';
 import PaymentQRCode from './components/modals/PaymentQRCode';
 import PasswordModal from './components/modals/PasswordModal';
 import OfflineBanner from './components/ui/OfflineBanner';
+import { freeTypeOf } from './utils/freeType';
 
 const BeveragePOS = () => {
   const [activeTab, setActiveTab] = useHashRoute();
@@ -25,7 +26,8 @@ const BeveragePOS = () => {
   const [editingOrder, setEditingOrder] = useState(null);
   const [notice, setNotice] = useState(null); // null, or { text, isError }
   const [showQRCode, setShowQRCode] = useState(false); // false, or { orderNumber }
-  const [isStaffOrder, setIsStaffOrder] = useState(false);
+  const [freeType, setFreeType] = useState(null); // null (paid), 'staff' or 'pastelka'
+  const isStaffOrder = freeType !== null; // free of charge
   const [orderNote, setOrderNote] = useState('');
   const [currentOrderNumber, setCurrentOrderNumber] = useState(null);
   const [editPaymentMethod, setEditPaymentMethod] = useState('cash'); // 'cash' | 'qr', while editing
@@ -67,7 +69,7 @@ const BeveragePOS = () => {
 
   // "Právě se objednává…": share the cart being built with the serving phone
   // (not while editing an existing order)
-  const { liveOrders } = useLiveCart(cart, !editingOrder);
+  const { liveOrders } = useLiveCart(cart, !editingOrder, freeType);
 
   // Short message over the screen: success (2 s) or error (4 s)
   const showNotice = (text, isError = false) => {
@@ -91,7 +93,7 @@ const BeveragePOS = () => {
 
   // paymentMethod: 'qr' when finished from the QR window; otherwise a new
   // order is cash and an edited order uses the switch in the cart.
-  // Staff orders are not paid: null.
+  // Free orders are not paid: null.
   const completeOrder = async (paymentMethod) => {
     if (cart.length === 0) return;
 
@@ -100,7 +102,7 @@ const BeveragePOS = () => {
     if (editingOrder) {
       const method = isStaffOrder ? null : (paymentMethod ?? editPaymentMethod);
       try {
-        await updateOrder(editingOrder.id, cart, getTotal, isStaffOrder, orderNote, method);
+        await updateOrder(editingOrder.id, cart, getTotal, freeType, orderNote, method);
       } catch {
         // Keep the cart so the change can be saved again
         showNotice(OFFLINE_ERROR, true);
@@ -111,7 +113,7 @@ const BeveragePOS = () => {
     } else {
       // Number assigned by the database; null when saved offline
       const method = isStaffOrder ? null : (paymentMethod ?? 'cash');
-      const orderNumber = await addOrder(cart, getTotal, isStaffOrder, orderNote, method);
+      const orderNumber = await addOrder(cart, getTotal, freeType, orderNote, method);
       message = orderNumber
         ? `Objednávka #${orderNumber} vytvořena!`
         : 'Objednávka uložena offline, číslo dostane po připojení.';
@@ -119,7 +121,7 @@ const BeveragePOS = () => {
 
     clearCart();
     setOrderNote('');
-    setIsStaffOrder(false);
+    setFreeType(null);
     showNotice(message);
   };
 
@@ -170,7 +172,7 @@ const BeveragePOS = () => {
   const editOrder = (order) => {
     setEditingOrder(order);
     setOrderNote(order.note || '');
-    setIsStaffOrder(order.is_staff_order || false);
+    setFreeType(freeTypeOf(order));
     // Unknown (orders from before payment methods were recorded) counts as cash
     setEditPaymentMethod(order.payment_method === 'qr' ? 'qr' : 'cash');
     loadCartFromOrder(order);
@@ -188,6 +190,7 @@ const BeveragePOS = () => {
   const cancelEdit = () => {
     setEditingOrder(null);
     setOrderNote('');
+    setFreeType(null);
     clearCart();
   };
 
@@ -273,7 +276,8 @@ const BeveragePOS = () => {
           onShowQRCode={showPaymentQRCode}
           getTotal={getTotal}
           isStaffOrder={isStaffOrder}
-          onToggleStaffOrder={() => setIsStaffOrder(!isStaffOrder)}
+          freeType={freeType}
+          onSelectFreeType={(type) => setFreeType(prev => (prev === type ? null : type))}
           isOnline={isOnline}
           paymentMethod={editPaymentMethod}
           onPaymentMethodChange={setEditPaymentMethod}

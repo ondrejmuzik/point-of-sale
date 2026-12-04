@@ -6,6 +6,7 @@ import PaymentConfirmModal from '../modals/PaymentConfirmModal';
 import cupIcon from '../../assets/cup.svg';
 import cupReturnIcon from '../../assets/cup-return.svg';
 import qrCodeIcon from '../../assets/qr-code.svg';
+import { FREE_TYPES } from '../../utils/freeType';
 
 const POSView = ({
   orderNumber,
@@ -23,7 +24,8 @@ const POSView = ({
   onShowQRCode,
   getTotal,
   isStaffOrder,
-  onToggleStaffOrder,
+  freeType,
+  onSelectFreeType,
   isOnline,
   paymentMethod,
   onPaymentMethodChange
@@ -193,13 +195,25 @@ const POSView = ({
                       >
                         <img src={qrCodeIcon} alt="QR platba" width="32" />
                       </button>
-                      <button
-                        onClick={onToggleStaffOrder}
-                        className={`button is-large is-rounded ${isStaffOrder ? 'is-warning' : 'is-light'}`}
-                        style={{ flex: 1 }}
-                      >
-                        {isStaffOrder ? '❤️' : '$'}
-                      </button>
+                      {/* Free of charge: internal or PASTELKA (one at a time, tap again to cancel) */}
+                      <div className="buttons has-addons free-type-switch" style={{ flex: 1 }}>
+                        {Object.entries(FREE_TYPES).map(([type, { label, icon }]) => {
+                          const selected = freeType === type;
+                          return (
+                            <button
+                              key={type}
+                              type="button"
+                              onClick={() => onSelectFreeType(type)}
+                              className={`button is-large ${selected ? `${type === 'staff' ? 'is-warning' : 'is-primary'} is-selected` : 'is-light'}`}
+                              aria-label={`Zdarma – ${label}`}
+                              aria-pressed={selected}
+                              title={`Zdarma – ${label}`}
+                            >
+                              <span className="free-type-switch__icon">{icon}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
 
                     {/* Editing: how was this order paid? (fixes a wrong record) */}

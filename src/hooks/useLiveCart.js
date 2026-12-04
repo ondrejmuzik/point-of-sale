@@ -31,11 +31,12 @@ const summarizeCart = (cart) =>
 /**
  * @param {Array} cart - the cart on this device
  * @param {boolean} enabled - share this cart (false while editing an existing order)
- * @returns {{ liveOrders: Array }} carts being built on other devices: { id, items }
+ * @param {string|null} freeType - null (paid), 'staff' or 'pastelka'
+ * @returns {{ liveOrders: Array }} carts being built on other devices: { id, items, freeType }
  */
-export const useLiveCart = (cart, enabled) => {
+export const useLiveCart = (cart, enabled, freeType = null) => {
   const channelRef = useRef(null);
-  const stateRef = useRef({ status: 'idle', items: [] });
+  const stateRef = useRef({ status: 'idle', items: [], freeType: null });
   const [others, setOthers] = useState({});
 
   const send = useCallback(() => {
@@ -63,6 +64,7 @@ export const useLiveCart = (cart, enabled) => {
             next[payload.deviceId] = {
               status: payload.status,
               items: payload.items,
+              freeType: payload.freeType ?? null,
               receivedAt: Date.now()
             };
           }
@@ -103,14 +105,15 @@ export const useLiveCart = (cart, enabled) => {
   useEffect(() => {
     const items = JSON.parse(itemsKey);
     stateRef.current = items.length > 0
-      ? { status: 'building', items }
-      : { status: 'idle', items: [] };
+      ? { status: 'building', items, freeType }
+      : { status: 'idle', items: [], freeType: null };
     send();
-  }, [itemsKey, send]);
+  }, [itemsKey, freeType, send]);
 
   const liveOrders = Object.entries(others).map(([id, value]) => ({
     id,
-    items: value.items
+    items: value.items,
+    freeType: value.freeType
   }));
 
   return { liveOrders };

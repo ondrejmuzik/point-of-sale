@@ -70,6 +70,9 @@ CREATE INDEX idx_orders_is_staff_order ON orders(is_staff_order);
 7. In a new query, run [sql/2026-12-payment-method.sql](sql/2026-12-payment-method.sql).
    It adds the `payment_method` column (cash or QR). The app saves it with
    every order: without it, orders cannot be saved.
+8. In a new query, run [sql/2026-12-free-type.sql](sql/2026-12-free-type.sql).
+   It adds the `free_type` column (internal or PASTELKA free order). The app
+   saves it with every order: without it, orders cannot be saved.
 
 ## Step 5: Enable Realtime (Optional but Recommended)
 
@@ -131,7 +134,8 @@ CREATE POLICY "Allow all operations on orders"
 | `total` | TEXT | Total price as string (e.g., "120") |
 | `timestamp` | TEXT | Time string (e.g., "14:30:25") |
 | `completed` | BOOLEAN | Order completion status |
-| `is_staff_order` | BOOLEAN | Whether order is for staff (internal) |
+| `is_staff_order` | BOOLEAN | Whether the order is free of charge (internal or PASTELKA) |
+| `free_type` | TEXT | `staff` (internal), `pastelka`, or empty (paid orders; older free orders count as internal) |
 | `note` | TEXT | Optional note/comment for the order |
 | `payment_method` | TEXT | `cash`, `qr`, or empty (staff orders, older orders) |
 | `created_at` | TIMESTAMP | Auto-generated creation timestamp |
@@ -170,6 +174,14 @@ into cash and QR payments. Run
 [sql/2026-12-payment-method.sql](sql/2026-12-payment-method.sql) in the SQL
 Editor **before** deploying the app version that saves `payment_method`.
 Older orders keep an empty value and show as "nezjištěno" in Statistics.
+
+### Two kinds of free orders: internal and PASTELKA (December 2026)
+
+Free orders are either internal (😈) or for the PASTELKA group (🖍️), and
+Statistics shows them separately. Run
+[sql/2026-12-free-type.sql](sql/2026-12-free-type.sql) in the SQL Editor
+**before** deploying the app version that saves `free_type`. Older free orders
+keep an empty value and count as internal.
 
 ### `settings` table removed (December 2026)
 

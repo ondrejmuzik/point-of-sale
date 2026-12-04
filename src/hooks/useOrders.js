@@ -84,8 +84,9 @@ export const useOrders = () => {
     }
   };
 
-  // paymentMethod: 'cash' | 'qr' | null (staff orders)
-  const addOrder = async (cart, getTotal, isStaffOrder = false, note = '', paymentMethod = null) => {
+  // freeType: null (paid) | 'staff' | 'pastelka'
+  // paymentMethod: 'cash' | 'qr' | null (free orders)
+  const addOrder = async (cart, getTotal, freeType = null, note = '', paymentMethod = null) => {
     // Prepare order items
     const orderItems = [];
     cart.forEach(item => {
@@ -106,7 +107,8 @@ export const useOrders = () => {
       total: getTotal(),
       timestamp: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', hour12: false }),
       completed: false,
-      is_staff_order: isStaffOrder,
+      is_staff_order: !!freeType,
+      free_type: freeType,
       note: note.trim(),
       payment_method: paymentMethod
     };
@@ -160,7 +162,7 @@ export const useOrders = () => {
     }
   };
 
-  const updateOrder = async (orderId, cart, getTotal, isStaffOrder, note = '', paymentMethod = null) => {
+  const updateOrder = async (orderId, cart, getTotal, freeType = null, note = '', paymentMethod = null) => {
     try {
       // Prepare order items
       const orderItems = [];
@@ -182,7 +184,8 @@ export const useOrders = () => {
           items: orderItems,
           total: getTotal(),
           timestamp: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', hour12: false }),
-          is_staff_order: isStaffOrder,
+          is_staff_order: !!freeType,
+          free_type: freeType,
           note: note.trim(),
           payment_method: paymentMethod
         })

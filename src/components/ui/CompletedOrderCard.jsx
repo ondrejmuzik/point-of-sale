@@ -1,5 +1,6 @@
 import React from 'react';
 import { products } from '../../constants/products';
+import { FREE_TYPES, freeTypeOf } from '../../utils/freeType';
 
 const CompletedOrderCard = ({ order, onReopen, onDelete, isOnline }) => {
   // Group beverages with cups and sort items
@@ -76,7 +77,9 @@ const CompletedOrderCard = ({ order, onReopen, onDelete, isOnline }) => {
         <div className="level-right">
           <div className="level-item">
             {order.is_staff_order ? (
-              <span className="tag is-info is-light">INTERNÍ</span>
+              <span className={`tag ${FREE_TYPES[freeTypeOf(order)].tagClass}`}>
+                {FREE_TYPES[freeTypeOf(order)].tag}
+              </span>
             ) : (
               <>
                 {order.payment_method === 'qr' && (

@@ -1,4 +1,5 @@
 import { products, cupDeposit } from '../../constants/products';
+import { FREE_TYPES, freeTypeOf } from '../../utils/freeType';
 
 // "1 objednávka", "2 objednávky", "5 objednávek"
 const ordersLabel = (count) => {
@@ -23,12 +24,29 @@ const StatisticsView = ({ orders }) => {
       return sum + orderRevenue;
     }, 0);
 
-    // Calculate staff order statistics
-    const staffOrderCount = staffOrders.length;
-    let staffItemsCount = 0;
-    staffOrders.forEach(order => {
-      staffItemsCount += order.items.filter(item => item.id !== 'cup').length;
+    // Free orders by kind (internal / PASTELKA): orders, drinks given out,
+    // and what those drinks would have cost (cup deposits not counted)
+    const free = {};
+    Object.keys(FREE_TYPES).forEach(type => {
+      const byProduct = {};
+      products.forEach(product => {
+        byProduct[product.id] = { count: 0, value: 0 };
+      });
+      free[type] = { orders: 0, drinks: 0, value: 0, byProduct };
     });
+    staffOrders.forEach(order => {
+      const kind = free[freeTypeOf(order)];
+      kind.orders += 1;
+      order.items
+        .filter(item => productIds.has(item.id))
+        .forEach(item => {
+          kind.drinks += 1;
+          kind.value += item.price;
+          kind.byProduct[item.id].count += 1;
+          kind.byProduct[item.id].value += item.price;
+        });
+    });
+    const freeDrinksCount = Object.values(free).reduce((sum, kind) => sum + kind.drinks, 0);
 
     const itemsSold = {};
     const freeItemsSold = {};
@@ -109,8 +127,8 @@ const StatisticsView = ({ orders }) => {
       revenuePerItem,
       totalItemsSold: Object.values(itemsSold).reduce((sum, count) => sum + count, 0),
       extraCupsCount,
-      staffOrderCount,
-      staffItemsCount,
+      free,
+      freeDrinksCount,
     };
   };
 
@@ -122,7 +140,7 @@ const StatisticsView = ({ orders }) => {
         <div className="columns mb-5">
           <div className="column">
             <div className="box has-text-centered">
-              <p className="heading">Objednávky</p>
+              <p className="heading">Placené objednávky</p>
               <p className="title is-1 has-text-danger">{stats.totalOrders}</p>
             </div>
           </div>
@@ -145,19 +163,41 @@ const StatisticsView = ({ orders }) => {
 
       <div className="container">
         <div className="columns mb-5">
-          <div className="column">
-            <div className="box has-text-centered">
-              <p className="heading">Interní objednávky</p>
-              <p className="title is-1 has-text-warning">{stats.staffOrderCount}</p>
-            </div>
-          </div>
-
-          <div className="column">
-            <div className="box has-text-centered">
-              <p className="heading">Bezplatně vydané položky</p>
-              <p className="title is-1 has-text-warning">{stats.staffItemsCount}</p>
-            </div>
-          </div>
+          {Object.entries(FREE_TYPES).map(([type, { label, textClass }]) => {
+            const kind = stats.free[type];
+            return (
+              <div className="column" key={type}>
+                <div className="box has-text-centered">
+                  <p className="heading">{label}</p>
+                  <p className={`title is-1 ${textClass}`}>{kind.drinks}</p>
+                  <p className="subtitle is-6 has-text-grey mb-3">
+                    {kind.drinks === 1 ? 'nápoj' : kind.drinks >= 2 && kind.drinks <= 4 ? 'nápoje' : 'nápojů'}
+                    {' '}· {ordersLabel(kind.orders)}
+                  </p>
+                  <table className="table is-fullwidth is-narrow free-table">
+                    <tbody>
+                      {products.map(product => {
+                        const line = kind.byProduct[product.id];
+                        return (
+                          <tr key={product.id} className={line.count === 0 ? 'free-table__empty' : ''}>
+                            <td className="has-text-left">{product.name}</td>
+                            <td className="has-text-right">{line.count} ×</td>
+                            <td className="has-text-right">{line.count > 0 ? `${line.value.toFixed(0)},-` : ''}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <th className="has-text-left" colSpan="2">v hodnotě</th>
+                        <th className="has-text-right">{kind.value.toFixed(0)},-</th>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         <div className="box mb-5">
@@ -208,7 +248,7 @@ const StatisticsView = ({ orders }) => {
             {' '}({(stats.till.cupsNotReturned * cupDeposit).toFixed(0)},- na zálohách)
           </p>
           <p className="notification has-text-grey has-text-centered mt-4">
-            Interní objednávky nejsou započítány.
+            Objednávky zdarma (interní a&nbsp;PASTELKA) nejsou započítány.
           </p>
         </div>
 
@@ -220,7 +260,7 @@ const StatisticsView = ({ orders }) => {
               const revenue = stats.revenuePerItem[product.name];
               const freeCount = stats.freeItemsSold[product.name];
               const totalCount = count + freeCount;
-              const allItemsTotal = stats.totalItemsSold + stats.staffItemsCount;
+              const allItemsTotal = stats.totalItemsSold + stats.freeDrinksCount;
               const percentage = allItemsTotal > 0
                 ? (totalCount / allItemsTotal * 100).toFixed(1)
                 : 0;

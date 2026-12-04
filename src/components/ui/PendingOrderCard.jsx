@@ -1,5 +1,6 @@
 import React from 'react';
 import { products } from '../../constants/products';
+import { FREE_TYPES, freeTypeOf } from '../../utils/freeType';
 
 const PendingOrderCard = ({
   order,
@@ -89,7 +90,9 @@ const PendingOrderCard = ({
         <div className="level-right">
           <div className="level-item">
             {order.is_staff_order ? (
-              <span className="tag is-info is-light">INTERNÍ</span>
+              <span className={`tag ${FREE_TYPES[freeTypeOf(order)].tagClass}`}>
+                {FREE_TYPES[freeTypeOf(order)].tag}
+              </span>
             ) : (
               <>
                 {order.payment_method === 'qr' && (

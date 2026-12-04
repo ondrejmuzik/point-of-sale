@@ -8,10 +8,11 @@
 - [ ] Resume the Supabase project if paused (free tier pauses after 7 days without use)
 - [ ] Purge last year's orders (Settings → Vymazat databázi, downloads a CSV backup first)
 - [ ] 2026 only: run `sql/2026-12-payment-method.sql` in Supabase before deploying
+- [ ] 2026 only: run `sql/2026-12-free-type.sql` in Supabase before deploying
 - [ ] Deploy once (Netlify free-tier credits are used by every publish)
 - [ ] Check that each phone shows the new version in Settings; reload if not
 - [ ] Rehearse on the real phones: QR payment in a banking app, airplane mode,
-      a staff order from the second phone, "Právě se objednává…" on the serving
+      an internal 😈 and a PASTELKA 🖍️ order from the second phone, "Právě se objednává…" on the serving
       phone; then delete the test orders
 
 ## After the event
@@ -41,7 +42,8 @@
 - [x] Only the used font weights loaded – 2026
 - [x] "Právě se objednává…": serving phone sees the cart while it is being built – 2026
 - [x] "V pokladně" in Statistics, split into cash and QR payments – 2026
+- [x] Two kinds of free orders: internal 😈 and PASTELKA 🖍️, separate in Statistics – 2026
 
 ---
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-04_

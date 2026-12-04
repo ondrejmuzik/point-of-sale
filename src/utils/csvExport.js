@@ -1,3 +1,5 @@
+import { freeTypeOf } from './freeType';
+
 /**
  * CSV Export Utilities
  * Handles CSV generation, filtering, and download for order data
@@ -98,6 +100,7 @@ export const generateOrdersCSV = (orders, options = {}) => {
     'item_name',
     'item_price',
     'is_staff_order',
+    'free_type',
     'payment_method',
     'timestamp',
     'created_at',
@@ -117,6 +120,7 @@ export const generateOrdersCSV = (orders, options = {}) => {
         escapeCSVValue(item.name),
         escapeCSVValue(item.price),
         escapeCSVValue(order.is_staff_order ? 'Yes' : 'No'),
+        escapeCSVValue(freeTypeOf(order) || ''),
         escapeCSVValue(order.payment_method || ''),
         escapeCSVValue(order.timestamp),
         escapeCSVValue(order.created_at),

@@ -683,6 +683,18 @@ button.delete {
 /* ============================================
    LIVE ORDER (Právě se objednává…)
    ============================================ */
+.live-order-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.live-order-card__head .title {
+  margin-bottom: 0;
+}
+
 .live-order-card {
   border: 2px dashed #3e8ed0;
   background: #eff5fb;
@@ -721,9 +733,86 @@ button.delete {
   flex: 1;
 }
 
+/* ============================================
+   FREE OF CHARGE SWITCH (internal / PASTELKA)
+   ============================================ */
+.free-type-switch {
+  flex-wrap: nowrap;
+  margin-bottom: 0 !important;
+}
+
+.free-type-switch .button {
+  flex: 1;
+  margin-bottom: 0 !important;
+}
+
+.free-type-switch .button:first-child {
+  border-top-left-radius: 9999px;
+  border-bottom-left-radius: 9999px;
+}
+
+.free-type-switch .button:last-child {
+  border-top-right-radius: 9999px;
+  border-bottom-right-radius: 9999px;
+}
+
+/* Not selected: greyed out */
+.free-type-switch .button:not(.is-selected) .free-type-switch__icon {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+/* Free orders: drinks given out, per kind */
+.free-table {
+  font-size: 0.95rem;
+  background: transparent;
+}
+
+.free-table td,
+.free-table th {
+  border: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.free-table td + td,
+.free-table th + th {
+  padding-left: 0.75rem;
+}
+
+.free-table tr.free-table__empty td {
+  color: #b5b5b5;
+}
+
+.free-table tfoot th {
+  border-top: 1px solid currentColor;
+}
+
 .till-table--split td {
   font-size: 1.05rem;
   border: none;
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
+}
+
+/* ============================================
+   FREE ORDER TAGS (orders view)
+   ============================================ */
+.tag.free-tag--staff {
+  background-color: #f3e8fb; /* purple, like 😈 */
+  color: #7a3ba8;
+}
+
+.tag.free-tag--pastelka {
+  background-color: #dff5f2; /* teal */
+  color: #0f7a6e;
+}
+
+/* Same colours for the figures in Statistics */
+.free-text--staff {
+  color: #8e44c4 !important;
+}
+
+.free-text--pastelka {
+  color: #14a090 !important;
 }
