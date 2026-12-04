@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
 import { generateSPAYD, paymentConfig } from '../../constants/payment';
 
-const PaymentQRCode = ({ amount, orderNumber, onClose }) => {
+const PaymentQRCode = ({ amount, orderNumber, onClose, onPaidByQR, isEditing = false }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -66,8 +66,14 @@ const PaymentQRCode = ({ amount, orderNumber, onClose }) => {
           </div>
         </section>
 
-        <footer className="modal-card-foot" style={{ justifyContent: 'center' }}>
-          <button onClick={onClose} className="button is-success is-large">
+        <footer className="modal-card-foot" style={{ display: 'block' }}>
+          <button
+            onClick={onPaidByQR}
+            className="button is-danger is-large is-fullwidth has-text-white mb-3"
+          >
+            {isEditing ? 'Zaplaceno QR – uložit' : 'Zaplaceno QR – dokončit'}
+          </button>
+          <button onClick={onClose} className="button is-light is-fullwidth">
             Zavřít
           </button>
         </footer>

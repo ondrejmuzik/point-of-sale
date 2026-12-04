@@ -24,7 +24,9 @@ const POSView = ({
   getTotal,
   isStaffOrder,
   onToggleStaffOrder,
-  isOnline
+  isOnline,
+  paymentMethod,
+  onPaymentMethodChange
 }) => {
   const [showPaymentConfirm, setShowPaymentConfirm] = useState(false);
 
@@ -199,6 +201,29 @@ const POSView = ({
                         {isStaffOrder ? '❤️' : '$'}
                       </button>
                     </div>
+
+                    {/* Editing: how was this order paid? (fixes a wrong record) */}
+                    {editingOrder && !isStaffOrder && (
+                      <div className="field payment-method-switch">
+                        <p className="help mb-1">Zaplaceno</p>
+                        <div className="buttons has-addons is-fullwidth">
+                          <button
+                            type="button"
+                            onClick={() => onPaymentMethodChange('cash')}
+                            className={`button ${paymentMethod === 'cash' ? 'is-success is-selected has-text-white' : 'is-light'}`}
+                          >
+                            Hotově
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onPaymentMethodChange('qr')}
+                            className={`button ${paymentMethod === 'qr' ? 'is-success is-selected has-text-white' : 'is-light'}`}
+                          >
+                            QR
+                          </button>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="buttons">
                       <button

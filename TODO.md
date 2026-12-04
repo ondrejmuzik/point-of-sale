@@ -7,6 +7,7 @@
 - [ ] Bump `version` in `package.json` (shown in Settings on every device)
 - [ ] Resume the Supabase project if paused (free tier pauses after 7 days without use)
 - [ ] Purge last year's orders (Settings → Vymazat databázi, downloads a CSV backup first)
+- [ ] 2026 only: run `sql/2026-12-payment-method.sql` in Supabase before deploying
 - [ ] Deploy once (Netlify free-tier credits are used by every publish)
 - [ ] Check that each phone shows the new version in Settings; reload if not
 - [ ] Rehearse on the real phones: QR payment in a banking app, airplane mode,
@@ -39,6 +40,7 @@
 - [x] Event name, year and version set in one place – 2026
 - [x] Only the used font weights loaded – 2026
 - [x] "Právě se objednává…": serving phone sees the cart while it is being built – 2026
+- [x] "V pokladně" in Statistics, split into cash and QR payments – 2026
 
 ---
 

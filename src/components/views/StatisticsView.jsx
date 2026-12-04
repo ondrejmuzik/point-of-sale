@@ -1,5 +1,12 @@
 import { products, cupDeposit } from '../../constants/products';
 
+// "1 objednávka", "2 objednávky", "5 objednávek"
+const ordersLabel = (count) => {
+  if (count === 1) return '1 objednávka';
+  if (count >= 2 && count <= 4) return `${count} objednávky`;
+  return `${count} objednávek`;
+};
+
 const StatisticsView = ({ orders }) => {
   const calculateStats = () => {
     // Separate staff orders from regular orders
@@ -78,6 +85,19 @@ const StatisticsView = ({ orders }) => {
       });
     });
     till.total = totalRevenue + till.depositsTaken + till.depositsReturned;
+
+    // Split of the money taken in by how it was paid (adds up to till.total).
+    // unknown: orders from before payment methods were recorded.
+    till.byMethod = { cash: 0, qr: 0, unknown: 0 };
+    till.countByMethod = { cash: 0, qr: 0, unknown: 0 };
+    regularOrders.forEach(order => {
+      const amount = order.items.reduce((sum, item) => sum + item.price, 0);
+      const method = order.payment_method === 'cash' || order.payment_method === 'qr'
+        ? order.payment_method
+        : 'unknown';
+      till.byMethod[method] += amount;
+      till.countByMethod[method] += 1;
+    });
     till.cupsNotReturned = Math.max(0, till.cupsOut - till.cupsReturned);
 
     return {
@@ -164,12 +184,31 @@ const StatisticsView = ({ orders }) => {
               </tr>
             </tfoot>
           </table>
+
+          <table className="table is-fullwidth till-table till-table--split">
+            <tbody>
+              <tr>
+                <td>z toho hotově (do pokladny) <span className="has-text-grey">· {ordersLabel(stats.till.countByMethod.cash)}</span></td>
+                <td className="has-text-right has-text-weight-bold">{stats.till.byMethod.cash.toFixed(0)},-</td>
+              </tr>
+              <tr>
+                <td>z toho QR (na účet) <span className="has-text-grey">· {ordersLabel(stats.till.countByMethod.qr)}</span></td>
+                <td className="has-text-right has-text-weight-bold">{stats.till.byMethod.qr.toFixed(0)},-</td>
+              </tr>
+              {stats.till.byMethod.unknown !== 0 && (
+                <tr>
+                  <td>nezjištěno (starší objednávky) <span className="has-text-grey">· {ordersLabel(stats.till.countByMethod.unknown)}</span></td>
+                  <td className="has-text-right">{stats.till.byMethod.unknown.toFixed(0)},-</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
           <p className="has-text-grey">
             Kelímky nevrácené: <strong>{stats.till.cupsNotReturned}</strong>
             {' '}({(stats.till.cupsNotReturned * cupDeposit).toFixed(0)},- na zálohách)
           </p>
           <p className="notification has-text-grey has-text-centered mt-4">
-            Hotovost a&nbsp;QR platby dohromady. Interní objednávky nejsou započítány.
+            Interní objednávky nejsou započítány.
           </p>
         </div>
 

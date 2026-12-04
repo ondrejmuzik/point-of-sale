@@ -713,3 +713,17 @@ button.delete {
   font-size: 1.5rem;
   border-top: 2px solid currentColor;
 }
+
+/* ============================================
+   PAYMENT METHOD SWITCH (editing an order)
+   ============================================ */
+.payment-method-switch .buttons.has-addons .button {
+  flex: 1;
+}
+
+.till-table--split td {
+  font-size: 1.05rem;
+  border: none;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+}

@@ -84,7 +84,8 @@ export const useOrders = () => {
     }
   };
 
-  const addOrder = async (cart, getTotal, isStaffOrder = false, note = '') => {
+  // paymentMethod: 'cash' | 'qr' | null (staff orders)
+  const addOrder = async (cart, getTotal, isStaffOrder = false, note = '', paymentMethod = null) => {
     // Prepare order items
     const orderItems = [];
     cart.forEach(item => {
@@ -106,7 +107,8 @@ export const useOrders = () => {
       timestamp: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', hour12: false }),
       completed: false,
       is_staff_order: isStaffOrder,
-      note: note.trim()
+      note: note.trim(),
+      payment_method: paymentMethod
     };
 
     if (!isOnline) {
@@ -158,7 +160,7 @@ export const useOrders = () => {
     }
   };
 
-  const updateOrder = async (orderId, cart, getTotal, isStaffOrder, note = '') => {
+  const updateOrder = async (orderId, cart, getTotal, isStaffOrder, note = '', paymentMethod = null) => {
     try {
       // Prepare order items
       const orderItems = [];
@@ -181,7 +183,8 @@ export const useOrders = () => {
           total: getTotal(),
           timestamp: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit', hour12: false }),
           is_staff_order: isStaffOrder,
-          note: note.trim()
+          note: note.trim(),
+          payment_method: paymentMethod
         })
         .eq('id', orderId);
 

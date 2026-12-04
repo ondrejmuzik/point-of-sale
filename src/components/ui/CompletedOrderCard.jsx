@@ -78,7 +78,12 @@ const CompletedOrderCard = ({ order, onReopen, onDelete, isOnline }) => {
             {order.is_staff_order ? (
               <span className="tag is-info is-light">INTERNÍ</span>
             ) : (
-              <p className="title is-6 has-text-grey">{order.total},-</p>
+              <>
+                {order.payment_method === 'qr' && (
+                  <span className="tag is-success is-light mr-2">QR</span>
+                )}
+                <p className="title is-6 has-text-grey">{order.total},-</p>
+              </>
             )}
           </div>
         </div>

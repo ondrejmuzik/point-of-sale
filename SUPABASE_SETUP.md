@@ -67,6 +67,9 @@ CREATE INDEX idx_orders_is_staff_order ON orders(is_staff_order);
 6. In a new query, run [sql/2026-12-order-number.sql](sql/2026-12-order-number.sql).
    It makes the database assign order numbers (highest + 1) and refuse
    duplicates. The app relies on it: without it, orders cannot be saved.
+7. In a new query, run [sql/2026-12-payment-method.sql](sql/2026-12-payment-method.sql).
+   It adds the `payment_method` column (cash or QR). The app saves it with
+   every order: without it, orders cannot be saved.
 
 ## Step 5: Enable Realtime (Optional but Recommended)
 
@@ -130,6 +133,7 @@ CREATE POLICY "Allow all operations on orders"
 | `completed` | BOOLEAN | Order completion status |
 | `is_staff_order` | BOOLEAN | Whether order is for staff (internal) |
 | `note` | TEXT | Optional note/comment for the order |
+| `payment_method` | TEXT | `cash`, `qr`, or empty (staff orders, older orders) |
 | `created_at` | TIMESTAMP | Auto-generated creation timestamp |
 
 ## Database Migrations
@@ -158,6 +162,14 @@ give the same number to different orders. Run
   `order_number` empty and lets the database fill it in).
 
 New databases need it too: run it right after the Step 4 script.
+
+### Payment method: cash or QR (December 2026)
+
+Orders record how they were paid, so Statistics can split the money taken in
+into cash and QR payments. Run
+[sql/2026-12-payment-method.sql](sql/2026-12-payment-method.sql) in the SQL
+Editor **before** deploying the app version that saves `payment_method`.
+Older orders keep an empty value and show as "nezjištěno" in Statistics.
 
 ### `settings` table removed (December 2026)
 
