@@ -6,6 +6,7 @@ import { useAuth } from './hooks/useAuth';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 import { useSyncManager } from './hooks/useSyncManager';
 import { useLiveCart } from './hooks/useLiveCart';
+import { useHashRoute } from './hooks/useHashRoute';
 import Header from './components/ui/Header';
 import TabNavigation from './components/ui/TabNavigation';
 import POSView from './components/views/POSView';
@@ -19,7 +20,7 @@ import PasswordModal from './components/modals/PasswordModal';
 import OfflineBanner from './components/ui/OfflineBanner';
 
 const BeveragePOS = () => {
-  const [activeTab, setActiveTab] = useState('pos');
+  const [activeTab, setActiveTab] = useHashRoute();
   const [confirmAction, setConfirmAction] = useState(null);
   const [editingOrder, setEditingOrder] = useState(null);
   const [notice, setNotice] = useState(null); // null, or { text, isError }
